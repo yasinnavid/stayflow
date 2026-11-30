@@ -1,6 +1,9 @@
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
+import base64
 import html
+import mimetypes
 import streamlit as st
 from supabase import create_client
 
@@ -108,18 +111,31 @@ def hero(title, subtitle):
     st.markdown(f'<div class="sf-hero"><h1>{safe(title)}</h1><p>{safe(subtitle)}</p></div>', unsafe_allow_html=True)
 
 
+def image_data_uri(image_stem="pic0"):
+    image_dir = Path(__file__).resolve().parent / "images"
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        image_path = image_dir / f"{image_stem}{ext}"
+        if image_path.exists():
+            mime = mimetypes.guess_type(image_path.name)[0] or "image/jpeg"
+            encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+            return f"data:{mime};base64,{encoded}"
+    return None
+
+
 def auth_page():
     left, right = st.columns([1.25, 0.9], gap="large", vertical_alignment="center")
     with left:
-        st.markdown("""
-        <div class="auth-image">
-            <img src="app/static/images/pic0.jpg" onerror="this.onerror=null;this.src='images/pic0.png';" alt="Travel Terra stay in Greece">
-            <div class="auth-overlay"></div>
-            <div class="auth-brand"><h1>Travel Terra</h1><p>Find a simple stay in Greece</p></div>
-        </div>
-        """, unsafe_allow_html=True)
-        # Streamlit reliably serves local repository images through st.image. Keep this hidden fallback
-        # out of the visual layout only if the HTML path is unavailable on the deployed environment.
+        image_uri = image_data_uri("pic0")
+        if image_uri:
+            st.markdown(f"""
+            <div class="auth-image">
+                <img src="{image_uri}" alt="Travel Terra stay in Greece">
+                <div class="auth-overlay"></div>
+                <div class="auth-brand"><h1>Travel Terra</h1><p>Find a simple stay in Greece</p></div>
+            </div>
+            """, unsafe_allow_html=True)
+        else:
+            st.error("Image not found. Add pic0.jpg, pic0.jpeg, pic0.png, or pic0.webp inside the images folder.")
     with right:
         st.markdown('<div class="auth-panel-spacer"></div>', unsafe_allow_html=True)
         st.markdown('<div class="auth-panel-title">Welcome to Travel Terra</div><div class="auth-panel-subtitle">Sign in to book and manage your stays.</div>', unsafe_allow_html=True)
@@ -134,41 +150,28 @@ def auth_page():
                 try:
                     r = supabase.auth.sign_in_with_password({"email": email.strip().lower(), "password": password})
                     st.session_state.user = r.user
-                    load_profile()
-                    st.rerun()
+                    load_profile(); st.rerun()
                 except Exception:
                     st.error("Sign-in failed. Check your email and password.")
         with register:
             st.write("### Create your Travel Terra account")
             with st.form("register_form"):
-                c1, c2 = st.columns(2)
-                first = c1.text_input("First name")
-                last = c2.text_input("Last name")
-                country = st.text_input("Country", value="Greece")
-                email = st.text_input("Email", key="register_email")
-                password = st.text_input("Password", type="password", key="register_password")
-                confirm = st.text_input("Confirm password", type="password")
-                submit = st.form_submit_button("Create account", type="primary", use_container_width=True)
+                c1,c2=st.columns(2); first=c1.text_input("First name"); last=c2.text_input("Last name")
+                country=st.text_input("Country",value="Greece"); email=st.text_input("Email",key="register_email")
+                password=st.text_input("Password",type="password",key="register_password"); confirm=st.text_input("Confirm password",type="password")
+                submit=st.form_submit_button("Create account",type="primary",use_container_width=True)
             if submit:
-                if not all([first.strip(), last.strip(), country.strip(), email.strip(), password, confirm]):
-                    st.error("Complete all fields.")
-                elif password != confirm:
-                    st.error("Passwords do not match.")
-                elif len(password) < 6:
-                    st.error("Password must contain at least 6 characters.")
+                if not all([first.strip(),last.strip(),country.strip(),email.strip(),password,confirm]): st.error("Complete all fields.")
+                elif password != confirm: st.error("Passwords do not match.")
+                elif len(password) < 6: st.error("Password must contain at least 6 characters.")
                 else:
                     try:
-                        r = supabase.auth.sign_up({"email": email.strip().lower(), "password": password,
-                            "options": {"data": {"first_name": first.strip(), "last_name": last.strip(), "country": country.strip()}}})
+                        r=supabase.auth.sign_up({"email":email.strip().lower(),"password":password,"options":{"data":{"first_name":first.strip(),"last_name":last.strip(),"country":country.strip()}}})
                         if r.session:
-                            st.session_state.user = r.user
-                            load_profile()
-                            st.rerun()
-                        else:
-                            st.success("Account created. Confirm your email if requested, then sign in.")
+                            st.session_state.user=r.user; load_profile(); st.rerun()
+                        else: st.success("Account created. Confirm your email if requested, then sign in.")
                     except Exception as e:
-                        st.error("Account creation failed.")
-                        st.caption(str(e))
+                        st.error("Account creation failed."); st.caption(str(e))
 
 def search_page():
     hero("Find your stay in Athens", "Browse our 20 fictional Athens hotels and create real booking records in PostgreSQL.")
