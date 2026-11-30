@@ -33,16 +33,20 @@ div[data-testid="stForm"] { background:white; border:1px solid #e2e8f0; padding:
 [data-testid="stSidebar"] [role="radiogroup"] label { padding:.35rem 0; }
 [data-testid="stSidebar"] button { color:#102a43 !important; }
 
-  .auth-image { position:relative; width:100%; height:720px; border-radius:24px; overflow:hidden; box-shadow:0 16px 35px rgba(16,42,67,.12); background:#102a43; }
-  .auth-image img { width:100%; height:100%; object-fit:cover; display:block; }
-  .auth-overlay { position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,rgba(8,22,34,0) 45%,rgba(8,22,34,.18) 66%,rgba(8,22,34,.78) 100%); }
-  .auth-brand { position:absolute; left:38px; right:38px; bottom:34px; z-index:2; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.45); }
+  /* Full-screen Travel Terra auth experience */
+  .auth-bg { position:absolute; inset:0; border-radius:24px; overflow:hidden; background:#102a43; }
+  .auth-bg img { width:100%; height:100%; object-fit:cover; display:block; }
+  .auth-overlay { position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,rgba(7,20,30,.24) 0%,rgba(7,20,30,.08) 48%,rgba(7,20,30,.22) 100%),linear-gradient(180deg,rgba(7,20,30,.34) 0%,rgba(7,20,30,.02) 40%,rgba(7,20,30,.18) 100%); }
+  .auth-brand { position:absolute; top:34px; left:42px; z-index:2; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.45); }
   .auth-brand h1 { margin:0 !important; padding:0 !important; color:#fff !important; font-size:3rem !important; line-height:1.02 !important; font-weight:800 !important; letter-spacing:-.035em; }
-  .auth-brand p { margin:.4rem 0 0 !important; padding:0 !important; color:#fff !important; font-size:1.18rem !important; line-height:1.25 !important; font-weight:500; }
-  .auth-panel-spacer { height:50px; }
-  .auth-panel-title { color:#102a43; font-size:1.8rem; font-weight:800; margin:0 0 .25rem; }
-  .auth-panel-subtitle { color:#66788a; margin:0 0 1rem; }
-  @media(max-width:900px){ .auth-image{height:390px}.auth-brand{left:24px;right:24px;bottom:24px}.auth-brand h1{font-size:2.25rem !important}.auth-brand p{font-size:1rem !important}.auth-panel-spacer{height:10px} }
+  .auth-brand p { margin:.45rem 0 0 !important; padding:0 !important; color:#fff !important; font-size:1.18rem !important; font-weight:500; }
+  .auth-stage { position:relative; min-height:790px; border-radius:24px; overflow:hidden; box-shadow:0 18px 45px rgba(16,42,67,.18); padding:48px; box-sizing:border-box; }
+  .auth-spacer { min-height:1px; }
+  .auth-form-title { color:#102a43;font-size:1.75rem;font-weight:800;margin:0 0 .2rem; }
+  .auth-form-subtitle { color:#66788a;margin:0 0 .8rem; }
+  div[data-testid="stForm"] { background:rgba(255,255,255,.96); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,.85); padding:22px; border-radius:18px; box-shadow:0 12px 32px rgba(16,42,67,.18); }
+  .auth-panel-marker + div [data-testid="stTabs"] { background:rgba(255,255,255,.94); border-radius:22px; padding:20px 22px 24px; box-shadow:0 16px 38px rgba(16,42,67,.22); }
+  @media(max-width:900px){ .auth-stage{min-height:860px;padding:24px}.auth-brand{top:24px;left:26px}.auth-brand h1{font-size:2.25rem !important}.auth-brand p{font-size:1rem !important} }
 
 </style>
 """, unsafe_allow_html=True)
@@ -135,22 +139,27 @@ def image_data_uri(image_stem="pic0"):
 
 
 def auth_page():
-    left, right = st.columns([1.25, 0.9], gap="large", vertical_alignment="center")
-    with left:
-        image_uri = image_data_uri("pic0")
-        if image_uri:
-            st.markdown(f"""
-            <div class="auth-image">
-                <img src="{image_uri}" alt="Travel Terra stay in Greece">
-                <div class="auth-overlay"></div>
-                <div class="auth-brand"><h1>Travel Terra</h1><p>Find a simple stay in Greece</p></div>
-            </div>
-            """, unsafe_allow_html=True)
-        else:
-            st.error("Image not found. Add pic0.jpg, pic0.jpeg, pic0.png, or pic0.webp inside the images folder.")
+    image_uri = image_data_uri("pic0")
+    if not image_uri:
+        st.error("Image not found. Add pic0.jpg, pic0.jpeg, pic0.png, or pic0.webp inside the images folder.")
+        return
+
+    # Full landscape background. The following negative-margin layer keeps native Streamlit forms interactive above it.
+    st.markdown(f"""
+    <div style="position:relative;height:790px;border-radius:24px;overflow:hidden;box-shadow:0 18px 45px rgba(16,42,67,.18);">
+        <div class="auth-bg"><img src="{image_uri}" alt="Travel Terra stay in Greece"><div class="auth-overlay"></div></div>
+        <div class="auth-brand"><h1>Travel Terra</h1><p>Find a simple stay in Greece</p></div>
+    </div>
+    <div style="height:0;margin-top:-730px;"></div>
+    """, unsafe_allow_html=True)
+
+    left_space, right = st.columns([1.25, 0.9], gap="large", vertical_alignment="top")
+    with left_space:
+        st.markdown('<div style="height:650px"></div>', unsafe_allow_html=True)
     with right:
-        st.markdown('<div class="auth-panel-spacer"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="auth-panel-title">Welcome to Travel Terra</div><div class="auth-panel-subtitle">Sign in to book and manage your stays.</div>', unsafe_allow_html=True)
+        st.markdown('<div style="height:62px"></div>', unsafe_allow_html=True)
+        st.markdown('<div class="auth-panel-marker"></div>', unsafe_allow_html=True)
+        st.markdown('<div class="auth-form-title" style="color:white;text-shadow:0 2px 8px rgba(0,0,0,.45)">Welcome to Travel Terra</div><div class="auth-form-subtitle" style="color:white;text-shadow:0 2px 8px rgba(0,0,0,.45)">Sign in to book and manage your stays.</div>', unsafe_allow_html=True)
         login, register = st.tabs(["Sign in", "Create account"])
         with login:
             st.write("### Welcome back")
