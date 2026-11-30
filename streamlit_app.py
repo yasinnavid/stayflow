@@ -176,6 +176,17 @@ div[data-testid="stColumn"]:has(.auth-panel-marker) button{position:relative !im
 </style>
 """,unsafe_allow_html=True)
 
+
+st.markdown("""
+<style>
+/* Larger Travel Terra branding */
+.auth-brand h1{font-size:4.5rem !important;line-height:.98 !important;letter-spacing:-.045em !important;}
+.auth-brand p{font-size:1.25rem !important;margin-top:.55rem !important;}
+@media(max-width:1200px){.auth-brand h1{font-size:3.8rem !important;}}
+@media(max-width:900px){.auth-brand h1{font-size:2.8rem !important;}.auth-brand p{font-size:1.05rem !important;}}
+</style>
+""",unsafe_allow_html=True)
+
 def auth_page():
     image_uri = image_data_uri("pic0")
     if not image_uri:
