@@ -32,6 +32,18 @@ div[data-testid="stForm"] { background:white; border:1px solid #e2e8f0; padding:
 [data-testid="stSidebar"] * { color:#f3f7fb; }
 [data-testid="stSidebar"] [role="radiogroup"] label { padding:.35rem 0; }
 [data-testid="stSidebar"] button { color:#102a43 !important; }
+
+  .auth-image { position:relative; width:100%; height:720px; border-radius:24px; overflow:hidden; box-shadow:0 16px 35px rgba(16,42,67,.12); background:#102a43; }
+  .auth-image img { width:100%; height:100%; object-fit:cover; display:block; }
+  .auth-overlay { position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,rgba(8,22,34,0) 45%,rgba(8,22,34,.18) 66%,rgba(8,22,34,.78) 100%); }
+  .auth-brand { position:absolute; left:38px; right:38px; bottom:34px; z-index:2; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.45); }
+  .auth-brand h1 { margin:0 !important; padding:0 !important; color:#fff !important; font-size:3rem !important; line-height:1.02 !important; font-weight:800 !important; letter-spacing:-.035em; }
+  .auth-brand p { margin:.4rem 0 0 !important; padding:0 !important; color:#fff !important; font-size:1.18rem !important; line-height:1.25 !important; font-weight:500; }
+  .auth-panel-spacer { height:50px; }
+  .auth-panel-title { color:#102a43; font-size:1.8rem; font-weight:800; margin:0 0 .25rem; }
+  .auth-panel-subtitle { color:#66788a; margin:0 0 1rem; }
+  @media(max-width:900px){ .auth-image{height:390px}.auth-brand{left:24px;right:24px;bottom:24px}.auth-brand h1{font-size:2.25rem !important}.auth-brand p{font-size:1rem !important}.auth-panel-spacer{height:10px} }
+
 </style>
 """, unsafe_allow_html=True)
 
