@@ -138,6 +138,44 @@ def image_data_uri(image_stem="pic0"):
     return None
 
 
+
+st.markdown("""
+<style>
+/* Final auth stacking fix: background never captures input; right panel floats above it. */
+.auth-bg,.auth-overlay,.auth-brand{pointer-events:none !important;}
+.auth-bg{z-index:0 !important;}
+.auth-overlay{z-index:1 !important;}
+.auth-brand{z-index:2 !important;}
+/* The native Streamlit row that is pulled over the background must be in front. */
+div[data-testid="stHorizontalBlock"]:has(.auth-panel-marker){position:relative !important;z-index:20 !important;}
+/* Right column becomes one translucent light-gray rounded panel. */
+div[data-testid="stColumn"]:has(.auth-panel-marker){
+  position:relative !important;z-index:25 !important;
+  background:rgba(235,238,240,.50) !important;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.58) !important;
+  border-radius:24px !important;
+  padding:26px 30px 30px !important;
+  margin-right:28px !important;
+  box-shadow:0 18px 44px rgba(16,42,67,.25) !important;
+  overflow:visible !important;
+}
+div[data-testid="stColumn"]:has(.auth-panel-marker) [data-testid="stTabs"]{
+  position:relative !important;z-index:30 !important;background:transparent !important;
+  box-shadow:none !important;padding:0 !important;border-radius:0 !important;
+}
+div[data-testid="stColumn"]:has(.auth-panel-marker) div[data-testid="stForm"]{
+  position:relative !important;z-index:35 !important;
+  background:rgba(255,255,255,.72) !important;
+  border:1px solid rgba(255,255,255,.72) !important;
+  border-radius:18px !important;box-shadow:0 8px 22px rgba(16,42,67,.12) !important;
+}
+div[data-testid="stColumn"]:has(.auth-panel-marker) input,
+div[data-testid="stColumn"]:has(.auth-panel-marker) button{position:relative !important;z-index:40 !important;pointer-events:auto !important;}
+@media(max-width:900px){div[data-testid="stColumn"]:has(.auth-panel-marker){margin-right:0 !important;padding:20px !important}}
+</style>
+""",unsafe_allow_html=True)
+
 def auth_page():
     image_uri = image_data_uri("pic0")
     if not image_uri:
@@ -153,7 +191,7 @@ def auth_page():
     <div style="height:0;margin-top:-730px;"></div>
     """, unsafe_allow_html=True)
 
-    left_space, right = st.columns([1.25, 0.9], gap="large", vertical_alignment="top")
+    left_space, right, edge_space = st.columns([1.20, 0.92, 0.06], gap="medium", vertical_alignment="top")
     with left_space:
         st.markdown('<div style="height:650px"></div>', unsafe_allow_html=True)
     with right:
