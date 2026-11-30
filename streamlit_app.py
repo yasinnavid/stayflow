@@ -42,7 +42,7 @@ div[data-testid="stForm"] { background:white; border:1px solid #e2e8f0; padding:
   .auth-brand p { margin:.45rem 0 0 !important; padding:0 !important; color:#fff !important; font-size:1.18rem !important; font-weight:500; }
   .auth-stage { position:relative; min-height:790px; border-radius:24px; overflow:hidden; box-shadow:0 18px 45px rgba(16,42,67,.18); padding:48px; box-sizing:border-box; }
   .auth-spacer { min-height:1px; }
-  .auth-form-title { color:#102a43;font-size:1.75rem;font-weight:800;margin:0 0 .2rem; }
+  .auth-form-title { color:#102a43;font-size:2.75rem;font-weight:800;margin:0 0 .2rem; }
   .auth-form-subtitle { color:#66788a;margin:0 0 .8rem; }
   div[data-testid="stForm"] { background:rgba(255,255,255,.96); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,.85); padding:22px; border-radius:18px; box-shadow:0 12px 32px rgba(16,42,67,.18); }
   .auth-panel-marker + div [data-testid="stTabs"] { background:rgba(255,255,255,.94); border-radius:22px; padding:20px 22px 24px; box-shadow:0 16px 38px rgba(16,42,67,.22); }
