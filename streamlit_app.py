@@ -4,14 +4,14 @@ import html
 import streamlit as st
 from supabase import create_client
 
-st.set_page_config(page_title="StayFlow Athens", page_icon="🏨", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Travel Terra", page_icon="🏨", layout="wide", initial_sidebar_state="expanded")
 
 st.markdown("""
 <style>
 :root { --navy:#102a43; --blue:#1473e6; --light:#f5f8fc; --muted:#66788a; --green:#16825d; --red:#c94141; }
 [data-testid="stAppViewContainer"] { background:#f7f9fc; }
 [data-testid="stHeader"] { background:rgba(0,0,0,0); }
-.block-container { max-width:1180px; padding-top:2rem; padding-bottom:4rem; }
+.block-container { max-width:100%; padding:1rem 2.5rem 4rem; }
 .sf-hero { background:linear-gradient(135deg,#102a43 0%,#1769aa 65%,#1f8ac0 100%); color:white; border-radius:24px; padding:34px 38px; margin-bottom:24px; box-shadow:0 16px 35px rgba(16,42,67,.13); }
 .sf-hero h1 { margin:0; font-size:2.4rem; color:white; }
 .sf-hero p { margin:.55rem 0 0; color:#e8f3ff; font-size:1.05rem; }
@@ -109,9 +109,20 @@ def hero(title, subtitle):
 
 
 def auth_page():
-    hero("StayFlow Athens", "Find a simple stay in Athens. This fictional booking app feeds our real data-engineering project.")
-    left, middle, right = st.columns([1, 1.6, 1])
-    with middle:
+    left, right = st.columns([1.25, 0.9], gap="large", vertical_alignment="center")
+    with left:
+        st.markdown("""
+        <div class="auth-image">
+            <img src="app/static/images/pic0.jpg" onerror="this.onerror=null;this.src='images/pic0.png';" alt="Travel Terra stay in Greece">
+            <div class="auth-overlay"></div>
+            <div class="auth-brand"><h1>Travel Terra</h1><p>Find a simple stay in Greece</p></div>
+        </div>
+        """, unsafe_allow_html=True)
+        # Streamlit reliably serves local repository images through st.image. Keep this hidden fallback
+        # out of the visual layout only if the HTML path is unavailable on the deployed environment.
+    with right:
+        st.markdown('<div class="auth-panel-spacer"></div>', unsafe_allow_html=True)
+        st.markdown('<div class="auth-panel-title">Welcome to Travel Terra</div><div class="auth-panel-subtitle">Sign in to book and manage your stays.</div>', unsafe_allow_html=True)
         login, register = st.tabs(["Sign in", "Create account"])
         with login:
             st.write("### Welcome back")
@@ -128,7 +139,7 @@ def auth_page():
                 except Exception:
                     st.error("Sign-in failed. Check your email and password.")
         with register:
-            st.write("### Create your StayFlow account")
+            st.write("### Create your Travel Terra account")
             with st.form("register_form"):
                 c1, c2 = st.columns(2)
                 first = c1.text_input("First name")
@@ -158,7 +169,6 @@ def auth_page():
                     except Exception as e:
                         st.error("Account creation failed.")
                         st.caption(str(e))
-
 
 def search_page():
     hero("Find your stay in Athens", "Browse our 20 fictional Athens hotels and create real booking records in PostgreSQL.")
@@ -298,7 +308,7 @@ def main():
         if st.button("Sign out"): logout()
         return
     with st.sidebar:
-        st.markdown("## 🏨 StayFlow")
+        st.markdown("## Travel Terra")
         st.caption("ATHENS")
         st.write(f"Welcome, **{st.session_state.profile['first_name']}**")
         st.caption(st.session_state.profile["email"])
