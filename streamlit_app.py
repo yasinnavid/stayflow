@@ -48,6 +48,14 @@ div[data-testid="stForm"] { background:white; border:1px solid #e2e8f0; padding:
   .auth-panel-marker + div [data-testid="stTabs"] { background:rgba(255,255,255,.94); border-radius:22px; padding:20px 22px 24px; box-shadow:0 16px 38px rgba(16,42,67,.22); }
   @media(max-width:900px){ .auth-stage{min-height:860px;padding:24px}.auth-brand{top:24px;left:26px}.auth-brand h1{font-size:2.25rem !important}.auth-brand p{font-size:1rem !important} }
 
+
+/* Logged-in Travel Terra website */
+[data-testid="stSidebar"]{display:none!important}.site-nav{background:rgba(255,255,255,.97);border:1px solid #e3e8ee;border-radius:16px;padding:8px 14px;margin:0 0 16px;box-shadow:0 6px 20px rgba(16,42,67,.08)}
+.site-brand{font-size:1.55rem;font-weight:850;color:#102a43;letter-spacing:-.035em;line-height:46px;white-space:nowrap}.site-user{font-size:.82rem;color:#66788a;text-align:right;line-height:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-button div[data-testid="stButton"] button{min-height:44px!important;border-radius:9px!important;border:1px solid transparent!important;background:transparent!important;color:#425466!important;box-shadow:none!important;padding:.35rem .7rem!important;white-space:nowrap!important}.nav-button div[data-testid="stButton"] button:hover{background:#fff0f2!important;color:#b51f34!important}.nav-active div[data-testid="stButton"] button{background:#c94151!important;color:#fff!important;border-color:#c94151!important}.nav-active div[data-testid="stButton"] button p{color:#fff!important}.nav-signout div[data-testid="stButton"] button{border:1px solid #d6dde5!important;background:#fff!important;color:#102a43!important}
+.site-banner{position:relative;height:310px;border-radius:22px;overflow:hidden;margin:0 0 22px;box-shadow:0 12px 30px rgba(16,42,67,.14)}.site-banner img{width:100%;height:100%;object-fit:cover;display:block}.site-banner-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,24,36,.72) 0%,rgba(8,24,36,.28) 52%,rgba(8,24,36,.06) 100%)}.site-banner-copy{position:absolute;left:42px;top:50%;transform:translateY(-50%);z-index:2;color:#fff;max-width:620px;text-shadow:0 2px 8px rgba(0,0,0,.35)}.site-banner-copy h1{margin:0!important;padding:0!important;color:#fff!important;font-size:2.7rem!important;line-height:1.04!important}.site-banner-copy p{margin:.65rem 0 0!important;color:#fff!important;font-size:1.18rem!important}.profile-card{background:#fff;border:1px solid #e3e8ee;border-radius:18px;padding:24px;box-shadow:0 6px 20px rgba(16,42,67,.06)}
+@media(max-width:900px){.site-brand{font-size:1.25rem}.site-user{display:none}.site-banner{height:250px}.site-banner-copy{left:24px;right:24px}.site-banner-copy h1{font-size:2rem!important}.nav-button div[data-testid="stButton"] button{font-size:.82rem!important;padding:.25rem!important}}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -244,7 +252,8 @@ def auth_page():
                         st.error("Account creation failed."); st.caption(str(e))
 
 def search_page():
-    hero("Find your stay in Athens", "Browse our 20 fictional Athens hotels and create real booking records in PostgreSQL.")
+    st.markdown("## Find your stay")
+    st.caption("Browse available stays across Athens and complete your booking in a few steps.")
     hs = get_hotels()
     if not hs:
         st.warning("No hotels found in the database.")
@@ -276,7 +285,7 @@ def search_page():
 
 
 def booking_page():
-    hero("Complete your booking", "Choose the hotel, dates and number of guests. StayFlow calculates the transaction value automatically.")
+    hero("Complete your booking", "Choose the hotel, dates and number of guests. Travel Terra calculates the booking total automatically.")
     hs = get_hotels()
     ids = [h["hotel_id"] for h in hs]
     if not ids:
@@ -371,29 +380,82 @@ def reviews_page():
                 st.error("Review submission failed."); st.caption(str(e))
 
 
+def set_page(page_name):
+    st.session_state.page = page_name
+
+
+def website_header():
+    profile = st.session_state.profile or {}
+    active = st.session_state.page
+    brand, n1, n2, n3, n4, user_col, out = st.columns([1.55, .88, .92, .76, .78, 1.15, .72], gap="small", vertical_alignment="center")
+    with brand:
+        st.markdown('<div class="site-brand">Travel Terra</div>', unsafe_allow_html=True)
+    items = [(n1,"Search stays","Search hotels"),(n2,"My bookings","My bookings"),(n3,"Reviews","Leave a review"),(n4,"Profile","Profile")]
+    for col,label,target in items:
+        with col:
+            wrapper = "nav-active" if active == target else "nav-button"
+            st.markdown(f'<div class="{wrapper}">', unsafe_allow_html=True)
+            st.button(label,key=f"topnav_{target}",use_container_width=True,on_click=set_page,args=(target,))
+            st.markdown('</div>', unsafe_allow_html=True)
+    with user_col:
+        first = safe(profile.get("first_name","Guest"))
+        st.markdown(f'<div class="site-user">Hello, {first}</div>', unsafe_allow_html=True)
+    with out:
+        st.markdown('<div class="nav-signout">', unsafe_allow_html=True)
+        st.button("Sign out",key="top_signout",use_container_width=True,on_click=logout)
+        st.markdown('</div>', unsafe_allow_html=True)
+    st.divider()
+
+
+def website_banner():
+    image_uri = image_data_uri("pic0")
+    if image_uri:
+        html_banner = f'<div class="site-banner"><img src="{image_uri}" alt="Travel Terra Greece"><div class="site-banner-overlay"></div><div class="site-banner-copy"><h1>Find your next stay in Greece</h1><p>Simple stays. Beautiful places.</p></div></div>'
+        st.markdown(html_banner,unsafe_allow_html=True)
+
+
+def profile_page():
+    profile = st.session_state.profile or {}
+    hero("Your profile", "Your Travel Terra account details.")
+    st.markdown('<div class="profile-card">',unsafe_allow_html=True)
+    c1,c2=st.columns(2)
+    with c1:
+        st.text_input("First name",value=profile.get("first_name", ""),disabled=True)
+        st.text_input("Email",value=profile.get("email", ""),disabled=True)
+    with c2:
+        st.text_input("Last name",value=profile.get("last_name", ""),disabled=True)
+        st.text_input("Country",value=profile.get("country", "Greece"),disabled=True)
+    st.caption("Profile details are linked to your authenticated Travel Terra account.")
+    st.markdown('</div>',unsafe_allow_html=True)
+
+
 def main():
     if st.session_state.user is None:
-        auth_page(); return
+        auth_page()
+        return
     if not st.session_state.profile:
         load_profile()
     if not st.session_state.profile:
         st.error("Customer profile could not be loaded.")
-        if st.button("Sign out"): logout()
+        if st.button("Sign out"):
+            logout()
         return
-    with st.sidebar:
-        st.markdown("## Travel Terra")
-        st.caption("ATHENS")
-        st.write(f"Welcome, **{st.session_state.profile['first_name']}**")
-        st.caption(st.session_state.profile["email"])
-        st.divider()
-        pages = ["Search hotels", "Book hotel", "My bookings", "Leave a review"]
-        chosen = st.radio("Navigation", pages, index=pages.index(st.session_state.page), label_visibility="collapsed")
-        # Only overwrite page when radio itself changed; callbacks can set page safely before rerun.
-        if chosen != st.session_state.page:
-            st.session_state.page = chosen
-        st.divider()
-        if st.button("Sign out", use_container_width=True): logout()
+    valid_pages = ["Search hotels", "Book hotel", "My bookings", "Leave a review", "Profile"]
+    if st.session_state.page not in valid_pages:
+        st.session_state.page = "Search hotels"
+    website_header()
     page = st.session_state.page
-    {"Search hotels": search_page, "Book hotel": booking_page, "My bookings": bookings_page, "Leave a review": reviews_page}[page]()
+    if page == "Search hotels":
+        website_banner()
+        search_page()
+    elif page == "Book hotel":
+        booking_page()
+    elif page == "My bookings":
+        bookings_page()
+    elif page == "Leave a review":
+        reviews_page()
+    else:
+        profile_page()
+
 
 main()
