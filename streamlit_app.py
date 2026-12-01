@@ -56,6 +56,12 @@ div[data-testid="stForm"] { background:white; border:1px solid #e2e8f0; padding:
 .site-banner{position:relative;height:310px;border-radius:22px;overflow:hidden;margin:0 0 22px;box-shadow:0 12px 30px rgba(16,42,67,.14)}.site-banner img{width:100%;height:100%;object-fit:cover;display:block}.site-banner-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,24,36,.72) 0%,rgba(8,24,36,.28) 52%,rgba(8,24,36,.06) 100%)}.site-banner-copy{position:absolute;left:42px;top:50%;transform:translateY(-50%);z-index:2;color:#fff;max-width:620px;text-shadow:0 2px 8px rgba(0,0,0,.35)}.site-banner-copy h1{margin:0!important;padding:0!important;color:#fff!important;font-size:2.7rem!important;line-height:1.04!important}.site-banner-copy p{margin:.65rem 0 0!important;color:#fff!important;font-size:1.18rem!important}.profile-card{background:#fff;border:1px solid #e3e8ee;border-radius:18px;padding:24px;box-shadow:0 6px 20px rgba(16,42,67,.06)}
 @media(max-width:900px){.site-brand{font-size:1.25rem}.site-user{display:none}.site-banner{height:250px}.site-banner-copy{left:24px;right:24px}.site-banner-copy h1{font-size:2rem!important}.nav-button div[data-testid="stButton"] button{font-size:.82rem!important;padding:.25rem!important}}
 
+
+/* Hotel catalog cards */
+.hotel-card{background:#fff;border:1px solid #e3e8ee;border-radius:18px;overflow:hidden;box-shadow:0 7px 22px rgba(16,42,67,.08);margin:0 0 10px;min-height:475px}
+.hotel-photo{width:100%;height:230px;object-fit:cover;display:block;background:#e9eef4}.hotel-body{padding:16px 18px 14px}.hotel-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}.hotel-area{display:inline-block;padding:4px 9px;border-radius:99px;background:#eef6ff;color:#1668a8;font-size:.78rem;font-weight:750}.hotel-stars{color:#d79b20;font-size:.92rem;white-space:nowrap}.hotel-card h3{color:#102a43;font-size:1.18rem;margin:0 0 6px;line-height:1.2}.hotel-description{color:#66788a;font-size:.9rem;line-height:1.45;min-height:58px;margin:0 0 10px}.hotel-price-row{display:flex;align-items:baseline;gap:5px}.hotel-price{font-size:1.55rem;font-weight:850;color:#102a43}.hotel-night{font-size:.82rem;color:#66788a}.hotel-missing{height:230px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eaf0f5,#dfe8ef);color:#66788a;font-size:.85rem;text-align:center;padding:12px}.hotel-filter{background:#fff;border:1px solid #e3e8ee;border-radius:16px;padding:16px 18px 5px;margin:12px 0 20px;box-shadow:0 5px 16px rgba(16,42,67,.05)}
+@media(max-width:900px){.hotel-photo,.hotel-missing{height:210px}.hotel-card{min-height:440px}}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -195,6 +201,19 @@ st.markdown("""
 </style>
 """,unsafe_allow_html=True)
 
+def hotel_image_data_uri(hotel_id):
+    """Load hotel_1, hotel_2, ... from the repository images folder."""
+    image_dir = Path(__file__).resolve().parent / "images"
+    stem = f"hotel_{int(hotel_id)}"
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        image_path = image_dir / f"{stem}{ext}"
+        if image_path.exists():
+            mime = mimetypes.guess_type(image_path.name)[0] or "image/jpeg"
+            encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+            return f"data:{mime};base64,{encoded}"
+    return None
+
+
 def auth_page():
     image_uri = image_data_uri("pic0")
     if not image_uri:
@@ -259,29 +278,44 @@ def search_page():
         st.warning("No hotels found in the database.")
         return
     areas = sorted({h["area"] for h in hs if h.get("area")})
-    st.write("### Search & filter")
+    st.markdown('<div class="hotel-filter">', unsafe_allow_html=True)
     c1, c2, c3 = st.columns([1.4, 1, 1])
     q = c1.text_input("Hotel or area", placeholder="Try Plaka or Acropolis")
     area = c2.selectbox("Area", ["All areas"] + areas)
     highest = max(int(float(h["price_per_night"])) for h in hs)
     max_price = c3.slider("Maximum nightly price", 50, max(350, highest), max(350, highest), 10, format="€%d")
+    st.markdown('</div>', unsafe_allow_html=True)
     needle = q.strip().lower()
     shown = [h for h in hs if (not needle or needle in h["hotel_name"].lower() or needle in h["area"].lower())
              and (area == "All areas" or h["area"] == area) and float(h["price_per_night"]) <= max_price]
     st.write(f"### {len(shown)} stays found")
-    for h in shown:
-        a, b = st.columns([3.4, 1.2], vertical_alignment="center")
-        with a:
-            st.markdown(f"""<div class="sf-card">
-                <span class="sf-chip">{safe(h['area'])}</span><span class="sf-chip">{'★' * int(h['stars'])}</span>
-                <h3>{safe(h['hotel_name'])}</h3>
-                <p class="sf-muted">📍 {safe(h['area'])}, Athens</p>
-                <p>{safe(h.get('description') or 'A comfortable stay in Athens.')}</p>
-            </div>""", unsafe_allow_html=True)
-        with b:
-            st.markdown(f'<div class="sf-price">€{float(h["price_per_night"]):,.0f}</div><div class="sf-muted">per night</div><br>', unsafe_allow_html=True)
-            st.button("View & book", key=f"book_{h['hotel_id']}", type="primary", use_container_width=True,
-                      on_click=go_to_booking, args=(h["hotel_id"],))
+    if not shown:
+        st.info("No stays match the current filters.")
+        return
+    for row_start in range(0, len(shown), 3):
+        cols = st.columns(3, gap="large")
+        for offset, h in enumerate(shown[row_start:row_start + 3]):
+            with cols[offset]:
+                image_uri = hotel_image_data_uri(h["hotel_id"])
+                if image_uri:
+                    image_html = f'<img class="hotel-photo" src="{image_uri}" alt="{safe(h["hotel_name"])}">'
+                else:
+                    image_html = '<div class="hotel-missing">Travel Terra<br>Photo coming soon</div>'
+                description = safe(h.get("description") or "A comfortable stay in Athens.")
+                stars = "★" * int(h["stars"])
+                price = f'{float(h["price_per_night"]):,.0f}'
+                card = (
+                    f'<div class="hotel-card">{image_html}<div class="hotel-body">'
+                    f'<div class="hotel-topline"><span class="hotel-area">{safe(h["area"])}</span>'
+                    f'<span class="hotel-stars">{stars}</span></div>'
+                    f'<h3>{safe(h["hotel_name"])}</h3><p class="hotel-description">{description}</p>'
+                    f'<div class="hotel-price-row"><span class="hotel-price">€{price}</span>'
+                    f'<span class="hotel-night">/ night</span></div></div></div>'
+                )
+                st.markdown(card, unsafe_allow_html=True)
+                st.button("View & book", key=f"book_{h['hotel_id']}", type="primary", use_container_width=True,
+                          on_click=go_to_booking, args=(h["hotel_id"],))
+        st.write("")
 
 
 def booking_page():
@@ -296,6 +330,9 @@ def booking_page():
     hid = st.selectbox("Hotel", ids, index=idx,
                        format_func=lambda x: next(f"{h['hotel_name']} · {h['area']} · €{float(h['price_per_night']):,.0f}/night" for h in hs if h['hotel_id'] == x))
     h = next(h for h in hs if h["hotel_id"] == hid)
+    booking_image_uri = hotel_image_data_uri(hid)
+    if booking_image_uri:
+        st.image(booking_image_uri, use_container_width=True)
     st.markdown(f"""<div class="sf-card"><span class="sf-chip">{safe(h['area'])}</span><span class="sf-chip">{'★' * int(h['stars'])}</span>
     <h3>{safe(h['hotel_name'])}</h3><p>{safe(h.get('description'))}</p><div class="sf-price">€{float(h['price_per_night']):,.2f} <span class="sf-muted" style="font-size:.9rem;font-weight:500">/ night</span></div></div>""", unsafe_allow_html=True)
     with st.form("booking_form"):
