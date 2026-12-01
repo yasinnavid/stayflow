@@ -285,7 +285,8 @@ def search_page():
 
 
 def booking_page():
-    hero("Complete your booking", "Choose the hotel, dates and number of guests. Travel Terra calculates the booking total automatically.")
+    st.markdown("## Complete your booking")
+    st.caption("Choose the hotel, dates and number of guests. Travel Terra calculates the booking total automatically.")
     hs = get_hotels()
     ids = [h["hotel_id"] for h in hs]
     if not ids:
@@ -323,7 +324,8 @@ def booking_page():
 
 
 def bookings_page():
-    hero("My bookings", "Review active and cancelled stays. We keep cancellations as history instead of deleting the transaction.")
+    st.markdown("## My bookings")
+    st.caption("Review your upcoming, completed and cancelled stays.")
     bs = get_bookings()
     if not bs:
         st.info("You have no bookings yet. Visit Search hotels to create your first one.")
@@ -354,7 +356,8 @@ def bookings_page():
 
 
 def reviews_page():
-    hero("Share your stay", "Reviews become available after a confirmed stay's check-out date.")
+    st.markdown("## Share your stay")
+    st.caption("Reviews become available after a confirmed stay's check-out date.")
     reviewed = supabase.table("reviews").select("booking_id").eq("customer_id", st.session_state.profile["customer_id"]).execute().data or []
     reviewed_ids = {x["booking_id"] for x in reviewed}
     eligible = [b for b in get_bookings() if b["status"] == "confirmed" and date.fromisoformat(b["check_out"]) <= date.today() and b["booking_id"] not in reviewed_ids]
@@ -407,16 +410,26 @@ def website_header():
     st.divider()
 
 
-def website_banner():
+def website_banner(page_name=None):
     image_uri = image_data_uri("pic0")
-    if image_uri:
-        html_banner = f'<div class="site-banner"><img src="{image_uri}" alt="Travel Terra Greece"><div class="site-banner-overlay"></div><div class="site-banner-copy"><h1>Find your next stay in Greece</h1><p>Simple stays. Beautiful places.</p></div></div>'
-        st.markdown(html_banner,unsafe_allow_html=True)
+    if not image_uri:
+        return
+    banner_copy = {
+        "Search hotels": ("Find your next stay in Greece", "Simple stays. Beautiful places."),
+        "Book hotel": ("Complete your booking", "Your next Greek stay is just a few details away."),
+        "My bookings": ("Your Travel Terra journeys", "View and manage your stays in one place."),
+        "Leave a review": ("Share your stay", "Tell us about your Travel Terra experience."),
+        "Profile": ("Your Travel Terra profile", "Your account and travel details."),
+    }
+    title, subtitle = banner_copy.get(page_name or st.session_state.page, banner_copy["Search hotels"])
+    html_banner = f'<div class="site-banner"><img src="{image_uri}" alt="Travel Terra Greece"><div class="site-banner-overlay"></div><div class="site-banner-copy"><h1>{safe(title)}</h1><p>{safe(subtitle)}</p></div></div>'
+    st.markdown(html_banner,unsafe_allow_html=True)
 
 
 def profile_page():
     profile = st.session_state.profile or {}
-    hero("Your profile", "Your Travel Terra account details.")
+    st.markdown("## Your profile")
+    st.caption("Your Travel Terra account details.")
     st.markdown('<div class="profile-card">',unsafe_allow_html=True)
     c1,c2=st.columns(2)
     with c1:
@@ -445,8 +458,8 @@ def main():
         st.session_state.page = "Search hotels"
     website_header()
     page = st.session_state.page
+    website_banner(page)
     if page == "Search hotels":
-        website_banner()
         search_page()
     elif page == "Book hotel":
         booking_page()
